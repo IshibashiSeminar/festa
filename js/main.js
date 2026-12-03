@@ -6,11 +6,19 @@
 const works = [
   {
     name: "シューティングゲーム",
-    student: "小山さん",
+    student: "小山さん（初期バージョン）",
     category: "ゲーム",
-    description: "敵を倒して高得点を目指すゲームです。",
+    description: "AIが出力した初期のバージョンです。",
     icon: "🚀",
-    url: "./works/std_001/"
+    url: "./works/std_001/prototype"
+  },
+  {
+    name: "シューティングゲーム",
+    student: "小山さん（完成バージョン）",
+    category: "ゲーム",
+    description: "色々と改良した完成バージョンです。",
+    icon: "🚀",
+    url: "./works/std_001/version1/"
   },
   {
     name: "クイズチャレンジ",
