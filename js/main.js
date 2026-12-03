@@ -10,7 +10,7 @@ const works = [
     category: "ゲーム",
     description: "AIが出力した初期のバージョンです。",
     icon: "🚀",
-    url: "./works/std_001/prototype"
+    url: "./works/std_001/prototype/"
   },
   {
     name: "シューティングゲーム",
