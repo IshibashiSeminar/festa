@@ -5,23 +5,15 @@
 
 const works = [
   {
-    name: "シューティングゲーム・初期版",
+    name: "シューティングゲーム",
     student: "小山さん",
     category: "ゲーム",
     description: "敵を倒して高得点を目指すゲームです。",
     icon: "🚀",
-    url: "./works/koyama/prototype/"
+    url: "./works/student01/"
   },
   {
-    name: "シューティングゲーム・完成版",
-    student: "小山さん",
-    category: "ゲーム",
-    description: "敵を倒して高得点を目指すゲームです。",
-    icon: "🚀",
-    url: "./works/koyama/finished/"
-  },
-  {
-    name: "4択クイズ",
+    name: "クイズチャレンジ",
     student: "学生02",
     category: "学習",
     description: "オリジナルのクイズに挑戦できます。",
