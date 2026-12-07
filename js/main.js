@@ -36,6 +36,14 @@ const works = [
     icon: "📝",
     url: "./works/student03/"
   }
+  {
+    name: "ブラックジャック",
+    student: "黒川さん",
+    category: "ツール",
+    description: "ブラックジャックを遊べます。",
+    icon: "📝",
+    url: "./works/student04/"
+  }
 ];
 
 // ===================================
