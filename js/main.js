@@ -26,7 +26,7 @@ const works = [
     category: "学習",
     description: "オリジナルのクイズに挑戦できます。",
     icon: "💡",
-    url: "./works/std_002/"
+    url: "./works/std_002/game_01/"
   },
   {
     name: "ToDo管理アプリ",
@@ -34,7 +34,7 @@ const works = [
     category: "ツール",
     description: "日々のタスクを簡単に管理できます。",
     icon: "📝",
-    url: "./works/std_003/"
+    url: "./works/std_003/game_01/"
   }
   {
     name: "ブラックジャック",
