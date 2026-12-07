@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>思考力を養うソロ・ブラックジャック</title>
+    <style>
+        :root {
+            --card-w: 90px;
+            --card-h: 130px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: radial-gradient(circle, #1b6038 0%, #0d351e 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        .board {
+            background-color: rgba(0, 0, 0, 0.35);
+            border: 8px solid #2e180d;
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        /* スコアボード */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-weight: bold;
+        }
+        .round-info { color: #f1c40f; font-size: 1.1rem; }
+
+        .section { margin-bottom: 15px; }
+        .section-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 8px; text-shadow: 1px 1px 2px #000; }
+
+        .hand {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: var(--card-h);
+        }
+
+        /* 中央エリア */
+        .center-area {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 10px 20px;
+            margin: 15px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .deck-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .deck-container:hover { transform: scale(1.03); }
+        .deck-container:active { transform: scale(0.97); }
+
+        .deck-label { font-size: 0.8rem; margin-top: 4px; color: #ddd; }
+
+        /* カードCSS */
+        .card {
+            width: var(--card-w);
+            height: var(--card-h);
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ccc;
+        }
+        .card.back {
+            background: #b71c1c;
+            border: 3px solid #ffffff;
+        }
+        .card.back::after {
+            content: ""; position: absolute;
+            top: 5px; bottom: 5px; left: 5px; right: 5px;
+            border: 2px dashed rgba(255,255,255,0.5);
+            background: repeating-linear-gradient(45deg, #9a0007, #9a0007 10px, #b71c1c 10px, #b71c1c 20px);
+            border-radius: 4px;
+        }
+        .card.red { color: #d12d2d; }
+        .card.black { color: #1a1a1a; }
+
+        .corner {
+            position: absolute; display: flex; flex-direction: column; align-items: center;
+            font-family: 'Georgia', serif; font-weight: bold; line-height: 0.9; z-index: 2;
+        }
+        .corner.top-left { top: 4px; left: 4px; }
+        .corner.bottom-right { bottom: 4px; right: 4px; transform: rotate(180deg); }
+        .corner .rank { font-size: 13px; }
+        .corner .suit { font-size: 11px; }
+
+        .card-inner {
+            position: absolute; top: 20px; bottom: 20px; left: 12px; right: 12px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .pip-ace { font-size: 32px; }
+        .pip-num { font-size: 24px; font-weight: bold; }
+
+        /* メッセージ＆コントロール */
+        .status-box { font-size: 1.1rem; font-weight: bold; text-align: center; flex-grow: 1; padding: 0 15px; color: #f1c40f; }
+
+        .controls { display: flex; justify-content: center; gap: 12px; }
+        button {
+            padding: 10px 20px; font-size: 1rem; font-weight: bold; border: none;
+            border-radius: 6px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .btn-draw { background: #f39c12; color: #fff; }
+        .btn-stand { background: #e74c3c; color: #fff; }
+        .btn-next { background: #3498db; color: #fff; }
+        .btn-new { background: #2ecc71; color: #fff; }
+
+        /* リスクヘッジ診断カード */
+        .result-card {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #f1c40f;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            display: none;
+        }
+        .type-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f1c40f;
+            margin-bottom: 10px;
+        }
+        .type-desc {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        .risk-score-bar {
+            background: #444;
+            border-radius: 10px;
+            height: 18px;
+            width: 80%;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+        .risk-score-fill {
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #e74c3c);
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="board">
+        <!-- スコアボード -->
+        <div class="scoreboard">
+            <div class="round-info">ラウンド: <span id="current-round">1</span> / 3</div>
+            <div class="score-info">戦績: <span id="wins-count">0</span>勝 <span id="losses-count">0</span>敗 (<span id="draws-count">0</span>分)</div>
+        </div>
+
+        <!-- ディーラーエリア -->
+        <div class="section">
+            <div class="section-title">ディーラー (合計: <span id="dealer-score">?</span>)</div>
+            <div id="dealer-hand" class="hand"></div>
+        </div>
+
+        <!-- 中央エリア：山札 ＆ メッセージ -->
+        <div class="center-area">
+            <div class="deck-container" id="deck-btn" onclick="playerDraw()" title="タップしてカードを引く">
+                <div class="card back"></div>
+                <span class="deck-label">山札 (タップ)</span>
+            </div>
+            <div id="status-message" class="status-box">山札をタップするか「カードを引く」を押してください</div>
+        </div>
+
+        <!-- プレイヤーエリア -->
+        <div class="section">
+            <div class="section-title">プレイヤー (合計: <span id="player-score">0</span>)</div>
+            <div id="player-hand" class="hand"></div>
+        </div>
+
+        <!-- 操作ボタン -->
+        <div class="controls">
+            <button id="btn-draw" class="btn-draw" onclick="playerDraw()">カードを引く (Hit)</button>
+            <button id="btn-stand" class="btn-stand" onclick="stand()">勝負 (Stand)</button>
+            <button id="btn-next" class="btn-next" onclick="nextRound()" style="display: none;">次のラウンドへ</button>
+            <button id="btn-new" class="btn-new" onclick="startNewMatch()">最初からやり直す</button>
+        </div>
+
+        <!-- 最終結果：リスクヘッジ＆性格診断カード -->
+        <div id="result-card" class="result-card">
+            <div id="type-title" class="type-title">診断中...</div>
+            <div class="risk-score-bar">
+                <div id="risk-fill" class="risk-score-fill"></div>
+            </div>
+            <div id="type-desc" class="type-desc"></div>
+        </div>
+    </div>
+
+    <script>
+        const SUITS = [
+            { symbol: "♠", color: "black" }, { symbol: "♥", color: "red" },
+            { symbol: "♦", color: "red" }, { symbol: "♣", color: "black" }
+        ];
+        const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+        let deck = [], playerHand = [], dealerHand = [];
+        let isRoundOver = false;
+
+        let currentRound = 1;
+        const maxRounds = 3;
+        let wins = 0, losses = 0, draws = 0;
+
+        // リスク評価用の記憶（バーストリスクのパーセンテージを蓄積）
+        let riskPoints = []; 
+
+        function createDeck() {
+            deck = [];
+            for (let s of SUITS) {
+                for (let r of RANKS) deck.push({ rank: r, suit: s });
+            }
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function calculateHand(hand) {
+            let total = 0, aces = 0;
+            for (let card of hand) {
+                if (card.rank === "A") { total += 11; aces += 1; }
+                else if (["J", "Q", "K"].includes(card.rank)) { total += 10; }
+                else { total += parseInt(card.rank); }
+            }
+            while (total > 21 && aces > 0) { total -= 10; aces -= 1; }
+            return total;
+        }
+
+        // 引く瞬間のバースト確率を算出
+        function getBurstRate() {
+            const currentTotal = calculateHand(playerHand);
+            if (currentTotal <= 11) return 0;
+
+            let burstCardsCount = 0;
+            deck.forEach(card => {
+                let cardVal = (card.rank === "A") ? 1 : (["J", "Q", "K"].includes(card.rank) ? 10 : parseInt(card.rank));
+                if (currentTotal + cardVal > 21) burstCardsCount++;
+            });
+
+            return (burstCardsCount / deck.length) * 100;
+        }
+
+        function createCardElement(card, isHidden = false) {
+            const cardEl = document.createElement("div");
+            if (isHidden) {
+                cardEl.className = "card back";
+                return cardEl;
+            }
+
+            cardEl.className = `card ${card.suit.color}`;
+            cardEl.innerHTML = `
+                <div class="corner top-left"><span class="rank">${card.rank}</span><span class="suit">${card.suit.symbol}</span></div>
+                <div class="corner bottom-right"><span class="rank">${card.rank}</span><span class="suit">${card.suit.symbol}</span></div>
+                <div class="card-inner"><span class="${["J","Q","K","A"].includes(card.rank) ? 'pip-ace' : 'pip-num'}">${card.suit.symbol}</span></div>
+            `;
+            return cardEl;
+        }
+
+        function updateUI() {
+            const pHandEl = document.getElementById("player-hand");
+            const dHandEl = document.getElementById("dealer-hand");
+            pHandEl.innerHTML = "";
+            dHandEl.innerHTML = "";
+
+            document.getElementById("current-round").innerText = currentRound;
+            document.getElementById("wins-count").innerText = wins;
+            document.getElementById("losses-count").innerText = losses;
+            document.getElementById("draws-count").innerText = draws;
+
+            playerHand.forEach(card => pHandEl.appendChild(createCardElement(card)));
+
+            dealerHand.forEach((card, index) => {
+                if (!isRoundOver && index === 1) {
+                    dHandEl.appendChild(createCardElement(card, true));
+                } else {
+                    dHandEl.appendChild(createCardElement(card, false));
+                }
+            });
+
+            document.getElementById("player-score").innerText = calculateHand(playerHand);
+
+            if (isRoundOver) {
+                document.getElementById("dealer-score").innerText = calculateHand(dealerHand);
+            } else {
+                if (dealerHand.length > 0) document.getElementById("dealer-score").innerText = calculateHand([dealerHand[0]]);
+            }
+        }
+
+        function playerDraw() {
+            if (isRoundOver || deck.length === 0) return;
+
+            // カードを引く際のリスク（バースト率）を記録
+            riskPoints.push(getBurstRate());
+
+            playerHand.push(deck.pop());
+            updateUI();
+
+            if (calculateHand(playerHand) > 21) {
+                finishRound("player_bust");
+            }
+        }
+
+        function stand() {
+            if (isRoundOver) return;
+
+            let dScore = calculateHand(dealerHand);
+            while (dScore < 17 && deck.length > 0) {
+                dealerHand.push(deck.pop());
+                dScore = calculateHand(dealerHand);
+            }
+
+            const pScore = calculateHand(playerHand);
+
+            if (dScore > 21) finishRound("dealer_bust");
+            else if (pScore > dScore) finishRound("win");
+            else if (pScore < dScore) finishRound("loss");
+            else finishRound("draw");
+        }
+
+        function finishRound(result) {
+            isRoundOver = true;
+            updateUI();
+
+            const msgEl = document.getElementById("status-message");
+
+            if (result === "player_bust") { losses++; msgEl.innerText = "バースト！ あなたの負けです。"; }
+            else if (result === "dealer_bust") { wins++; msgEl.innerText = "ディーラーがバースト！ あなたの勝ちです！"; }
+            else if (result === "win") { wins++; msgEl.innerText = "あなたの勝ちです！"; }
+            else if (result === "loss") { losses++; msgEl.innerText = "ディーラーの勝ちです。"; }
+            else if (result === "draw") { draws++; msgEl.innerText = "引き分けです。"; }
+
+            setPlayingButtonsDisabled(true);
+
+            if (currentRound >= maxRounds) {
+                setTimeout(showFinalResult, 800);
+            } else {
+                document.getElementById("btn-next").style.display = "inline-block";
+            }
+        }
+
+        function showFinalResult() {
+            const msgEl = document.getElementById("status-message");
+            msgEl.innerText = "3回勝負終了！ あなたの診断結果をチェック！";
+
+            document.getElementById("btn-next").style.display = "none";
+
+            // リスクヘッジ診断を実行
+            evaluatePlayerType();
+        }
+
+        function evaluatePlayerType() {
+            const resultCard = document.getElementById("result-card");
+            const typeTitle = document.getElementById("type-title");
+            const typeDesc = document.getElementById("type-desc");
+            const riskFill = document.getElementById("risk-fill");
+
+            let avgRisk = 0;
+            if (riskPoints.length > 0) {
+                const totalRisk = riskPoints.reduce((a, b) => a + b, 0);
+                avgRisk = totalRisk / riskPoints.length;
+            }
+
+            let title = "", desc = "", barWidth = "50%";
+
+            if (riskPoints.length === 0 || avgRisk < 15) {
+                title = "🛡️ 超・慎重派（リスク回避型）";
+                desc = "あなたは非常に堅実な判断ができるタイプです！無駄なリスクを追わず、確実に勝てる安全圏で勝負を止められます。日常でも失敗を未然に防ぐ力に優れています。";
+                barWidth = "20%";
+            } else if (avgRisk >= 15 && avgRisk <= 45) {
+                title = "⚖️ バランス重視の戦略家";
+                desc = "あなたはリスクと成果のバランスを見極める天才です！攻めるべき時と引くべき時の「確率に基づいた正しい意思決定」ができています。";
+                barWidth = "50%";
+            } else {
+                title = "⚡ 孤高のギャンブラー（攻め型）";
+                desc = "あなたは高いリスクがあっても果敢に勝利を狙いに行く勝負師です！ピンチの局面でも一髪逆転を狙う強い意志を持っています。時には冷静な引き際も意識すると勝率アップ！";
+                barWidth = "90%";
+            }
+
+            typeTitle.innerText = title;
+            typeDesc.innerText = desc;
+            resultCard.style.display = "block";
+
+            setTimeout(() => {
+                riskFill.style.width = barWidth;
+            }, 100);
+        }
+
+        function setPlayingButtonsDisabled(disabled) {
+            document.getElementById("btn-draw").disabled = disabled;
+            document.getElementById("btn-stand").disabled = disabled;
+            document.getElementById("deck-btn").style.pointerEvents = disabled ? "none" : "auto";
+            document.getElementById("deck-btn").style.opacity = disabled ? "0.5" : "1";
+        }
+
+        function nextRound() {
+            currentRound++;
+            document.getElementById("btn-next").style.display = "none";
+            startRound();
+        }
+
+        function startRound() {
+            createDeck();
+            isRoundOver = false;
+            playerHand = [];
+            dealerHand = [];
+
+            playerHand.push(deck.pop());
+            dealerHand.push(deck.pop());
+            playerHand.push(deck.pop());
+            dealerHand.push(deck.pop());
+
+            setPlayingButtonsDisabled(false);
+            document.getElementById("status-message").innerText = "山札をタップするか「カードを引く」を押してください";
+            updateUI();
+        }
+
+        function startNewMatch() {
+            currentRound = 1;
+            wins = 0; losses = 0; draws = 0;
+            riskPoints = [];
+            document.getElementById("result-card").style.display = "none";
+            document.getElementById("btn-next").style.display = "none";
+            startRound();
+        }
+
+        startNewMatch();
+    </script>
+</body>
+</html>
