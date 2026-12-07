@@ -10,7 +10,7 @@ const works = [
     category: "ゲーム",
     description: "AIが出力した初期のバージョンです。",
     icon: "🚀",
-    url: "./works/std_001/prototype/"
+    url: "./works/std_001/game_01/"
   },
   {
     name: "シューティングゲーム",
@@ -18,7 +18,7 @@ const works = [
     category: "ゲーム",
     description: "色々と改良した完成バージョンです。",
     icon: "🚀",
-    url: "./works/std_001/version1/"
+    url: "./works/std_001/game_02/"
   },
   {
     name: "クイズチャレンジ",
@@ -42,7 +42,7 @@ const works = [
     category: "ツール",
     description: "ブラックジャックを遊べます。",
     icon: "📝",
-    url: "./works/student04/"
+    url: "./works/student04/game_01/"
   }
 ];
 
