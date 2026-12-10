@@ -41,7 +41,7 @@ const works = [
     student: "黒川さん",
     category: "ツール",
     description: "ブラックジャックを遊べます。",
-    icon: "📝",
+    icon: "🃏",
     url: "./works/std_004/game_01/"
   }
 ];
