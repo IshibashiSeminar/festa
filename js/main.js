@@ -35,7 +35,7 @@ const works = [
     description: "日々のタスクを簡単に管理できます。",
     icon: "📝",
     url: "./works/std_003/game_01/"
-  }
+  }, 
   {
     name: "ブラックジャック",
     student: "黒川さん",
