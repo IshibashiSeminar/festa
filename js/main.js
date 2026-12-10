@@ -89,7 +89,15 @@ function displayWorks() {
         <h3>${work.name}</h3>
         <div class="student-name">${work.student}</div>
         <p class="description">${work.description}</p>
+
+        <!-- 旧コード：同じタブで開く
         <a class="work-link" href="${work.url}">
+          作品を見る →
+        </a>
+        -->       
+
+        <a class="work-link" href="${work.url}" target="_blank" rel="noopener noreferrer">
+        
           作品を見る →
         </a>
       </div>
