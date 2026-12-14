@@ -21,21 +21,30 @@ const works = [
     url: "./works/std_001/game_02/"
   },
   {
-    name: "クイズチャレンジ",
-    student: "学生02",
-    category: "学習",
-    description: "オリジナルのクイズに挑戦できます。",
+    name: "4択クイズ（初期バージョン）",
+    student: "井上さん",
+    category: "クイズ",
+    description: "AIが出力した初期のバージョンです。。",
     icon: "💡",
-    url: "./works/std_002/game_01/"
+    url: "./works/std_003/game_01/"
   },
   {
-    name: "ToDo管理アプリ",
-    student: "学生03",
-    category: "ツール",
-    description: "日々のタスクを簡単に管理できます。",
-    icon: "📝",
-    url: "./works/std_003/game_01/"
-  }, 
+    name: "4択クイズ（完成バージョン）",
+    student: "井上さん",
+    category: "クイズ",
+    description: "初期バージョンをもとに開発した完成バージョンです。",
+    icon: "💡",
+    url: "./works/std_003/game_02/"
+  },
+    {
+    name: "シューティングゲーム",
+    student: "掛水さん（完成バージョン）",
+    category: "ゲーム",
+    description: "初めて自分で作ったゲームです。",
+    icon: "🚀",
+    url: "./works/std_002/"
+  },
+
   {
     name: "ブラックジャック",
     student: "黒川さん",
