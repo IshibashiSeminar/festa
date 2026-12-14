@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4択クイズ</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 48px}
+.wrap{max-width:760px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(1.4rem,4vw,2rem);margin:0;color:#12345a}
+.panel{background:#fff;border:1px solid #e1e7f0;border-radius:18px;padding:22px;box-shadow:0 8px 26px #18365b0d;margin-bottom:16px}
+.sub{color:#64748b;font-size:.92rem}
+button,.file-label{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:#155eef;color:white}.secondary,.file-label{background:#eaf0fb;color:#174078}
+button:disabled{opacity:.45;cursor:not-allowed}
+.topline{display:flex;justify-content:space-between;gap:12px;color:#64748b;font-size:.9rem}
+.track{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 20px}
+.fill{height:100%;background:#2e8b57;width:0;transition:width .2s}
+#question{font-size:1.18rem;line-height:1.7;margin:8px 0 18px}
+.options{display:grid;gap:10px}
+.option{width:100%;text-align:left;background:#f7f9fc;border:2px solid #e3e9f2;color:#172033;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;line-height:1.55}
+.option .letter{font-weight:800;color:#2458a6;min-width:24px}
+.option:hover:not(:disabled){border-color:#8aaee8;background:#f1f6ff}
+.option.correct{border-color:#24945c;background:#eaf8f0}
+.option.wrong{border-color:#d84b4b;background:#fff0f0}
+#feedback{display:none;margin-top:16px;padding:14px;border-radius:12px;line-height:1.6}
+#feedback.show{display:block;background:#f1f6ff}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+#result{text-align:center}#result h2{font-size:1.6rem}
+.import-area{border:2px dashed #b8c7dc;background:#f8faff;text-align:center}
+.import-area.drag{border-color:#2463c5;background:#edf4ff}
+input[type=file]{display:none}
+.status{font-size:.88rem;color:#64748b;margin-top:10px}
+.smallbtn{font-size:.9rem;padding:9px 12px}
+@media(max-width:520px){body{padding:16px 10px}.panel{padding:17px}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>⚾ 4択クイズ</h1>
+  <button class="secondary smallbtn" id="restartTop">最初から</button>
+</header>
+
+<section class="panel import-area" id="dropZone">
+  <h2 style="margin:0 0 6px;font-size:1.1rem">クイズデータを読み込む</h2>
+  <p class="sub">JSONファイルを選択、またはこのエリアにドラッグ＆ドロップしてください。</p>
+  <label class="file-label" for="fileInput">JSONファイルを選択</label>
+  <input id="fileInput" type="file" accept=".json,application/json">
+  <div class="status" id="importStatus">現在はサンプルデータを読み込んでいます。</div>
+</section>
+
+<section class="panel" id="quizPanel">
+  <div class="topline"><span id="quizTitle">クイズ</span><span id="counter">1 / 3 問</span></div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <div class="sub" id="translation"></div>
+  <div id="question"></div>
+  <div class="options" id="options"></div>
+  <div id="feedback"></div>
+  <div class="actions">
+    <button class="secondary" id="restart">最初から</button>
+    <button class="primary" id="next" disabled>次の問題へ</button>
+  </div>
+</section>
+
+<section class="panel" id="result" hidden>
+  <h2>クイズ終了！</h2>
+  <p id="scoreLine"></p>
+  <p class="sub" id="scoreDetail"></p>
+  <button class="primary" id="retry">もう一度挑戦する</button>
+</section>
+</div>
+<script>
+const DEFAULT_DATA = {"title": "野球の記録・ルール4択クイズ", "questions": [{"id": 1, "question": "イチロー選手が2004年にMLBで記録した、シーズン最多安打数は何本でしょう？", "translation": "イチロー選手が2004年のメジャーリーグで記録したシーズン最多安打数を選んでください。", "options": [{"A": "242本"}, {"B": "257本"}, {"C": "262本"}, {"D": "272本"}], "correct_answer": "C", "correct_word": "262本", "meaning": "イチロー選手のMLBシーズン最多安打記録", "explanation": "イチロー選手は2004年に262安打を記録し、MLBのシーズン最多安打記録を更新しました。"}, {"id": 2, "question": "MLBで、バリー・ボンズ選手が2001年に記録したシーズン最多本塁打数は何本でしょう？", "translation": "バリー・ボンズ選手が2001年に記録した、MLBのシーズン最多本塁打数を選んでください。", "options": [{"A": "70本"}, {"B": "71本"}, {"C": "72本"}, {"D": "73本"}], "correct_answer": "D", "correct_word": "73本", "meaning": "バリー・ボンズ選手のMLBシーズン最多本塁打記録", "explanation": "バリー・ボンズ選手は2001年に73本塁打を放ち、MLBのシーズン最多本塁打記録を樹立しました。"}, {"id": 3, "question": "野球のインフィールドフライが宣告される条件として、正しいものはどれでしょう？（通常の守備状況を想定）", "translation": "インフィールドフライが宣告される基本的な条件を選んでください。", "options": [{"A": "ノーアウトまたはワンアウトで、走者が一・二塁または満塁にいて、内野手が普通の守備で捕球できるフェアフライが上がったとき"}, {"B": "ツーアウトで、走者が一塁にいて、内野ゴロが打たれたとき"}, {"C": "ノーアウトで、走者が三塁だけにいて、外野にフライが上がったとき"}, {"D": "ワンアウトで、走者が二塁だけにいて、ファウルフライが上がったとき"}], "correct_answer": "A", "correct_word": "インフィールドフライの宣告条件", "meaning": "ノーアウトまたはワンアウトで一・二塁または満塁、内野手が普通の守備で捕球できるフェアフライ", "explanation": "インフィールドフライは、ノーアウトまたはワンアウトで一・二塁または満塁のとき、内野手が普通の守備で捕球できるフェアフライに対して宣告されます。"}]};
+let quizData = DEFAULT_DATA;
+let questions = [];
+let index = 0;
+let score = 0;
+let answered = false;
+
+function normalize(data){
+  if(!data || !Array.isArray(data.questions) || data.questions.length === 0)
+    throw new Error("questions配列が見つからないか、問題がありません。");
+  const qs = data.questions.map((q,i)=>{
+    if(typeof q.question !== "string" || !q.question.trim()) throw new Error((i+1)+"問目のquestionがありません。");
+    let opts = [];
+    if(Array.isArray(q.options)){
+      opts = q.options.map((o,j)=>{
+        if(typeof o === "string") return {key:"ABCD"[j], text:o};
+        if(o && typeof o === "object"){
+          const k = Object.keys(o)[0];
+          return {key:k, text:String(o[k])};
+        }
+        return null;
+      });
+    } else if(q.options && typeof q.options === "object"){
+      opts = Object.entries(q.options).map(([key,text])=>({key,text:String(text)}));
+    }
+    opts = opts.filter(o=>o && o.text);
+    if(opts.length !== 4) throw new Error((i+1)+"問目の選択肢は4つ必要です。");
+    const answer = String(q.correct_answer ?? q.answer ?? "").trim().toUpperCase();
+    if(!opts.some(o=>o.key.toUpperCase()===answer)) throw new Error((i+1)+"問目のcorrect_answerが選択肢と一致しません。");
+    return {...q, _options:opts, _answer:answer};
+  });
+  return {title:data.title || "4択クイズ", questions:qs};
+}
+
+function start(){
+  const normalized = normalize(quizData);
+  questions = normalized.questions;
+  document.getElementById("quizTitle").textContent = normalized.title;
+  index = 0; score = 0; answered = false;
+  document.getElementById("quizPanel").hidden = false;
+  document.getElementById("result").hidden = true;
+  render();
+}
+function render(){
+  const q = questions[index];
+  answered = false;
+  document.getElementById("counter").textContent = `${index+1} / ${questions.length} 問`;
+  document.getElementById("progress").style.width = `${index/questions.length*100}%`;
+  document.getElementById("translation").textContent = q.translation || "";
+  document.getElementById("question").textContent = q.question;
+  const area = document.getElementById("options");
+  area.innerHTML = "";
+  q._options.forEach(o=>{
+    const b = document.createElement("button");
+    b.className = "option";
+    b.innerHTML = `<span class="letter">${escapeHtml(o.key)}.</span><span></span>`;
+    b.querySelector("span:last-child").textContent = o.text;
+    b.addEventListener("click",()=>choose(o.key,b));
+    area.appendChild(b);
+  });
+  const fb = document.getElementById("feedback");
+  fb.className = ""; fb.textContent = "";
+  document.getElementById("next").disabled = true;
+  document.getElementById("next").textContent = index === questions.length-1 ? "結果を見る" : "次の問題へ";
+}
+function choose(key, button){
+  if(answered) return;
+  answered = true;
+  const q = questions[index];
+  const correct = key.toUpperCase() === q._answer;
+  if(correct) score++;
+  [...document.querySelectorAll(".option")].forEach((b,i)=>{
+    const opt = q._options[i];
+    b.disabled = true;
+    if(opt.key.toUpperCase()===q._answer) b.classList.add("correct");
+    else if(b===button) b.classList.add("wrong");
+  });
+  const fb = document.getElementById("feedback");
+  const correctText = q.correct_word || q._options.find(o=>o.key.toUpperCase()===q._answer).text;
+  fb.textContent = `${correct ? "正解！" : "不正解。"} 正解：${correctText}${q.explanation ? "　"+q.explanation : ""}`;
+  fb.className = "show";
+  document.getElementById("next").disabled = false;
+}
+function next(){
+  if(!answered) return;
+  if(index < questions.length-1){index++;render();}
+  else{
+    document.getElementById("quizPanel").hidden = true;
+    document.getElementById("result").hidden = false;
+    document.getElementById("scoreLine").textContent = `${questions.length}問中 ${score}問正解`;
+    document.getElementById("scoreDetail").textContent = `正答率：${Math.round(score/questions.length*100)}%`;
+    document.getElementById("progress").style.width = "100%";
+  }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function loadFile(file){
+  if(!file) return;
+  if(!file.name.toLowerCase().endsWith(".json") && file.type!=="application/json"){
+    document.getElementById("importStatus").textContent="JSONファイルを選択してください。"; return;
+  }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      normalize(parsed);
+      quizData = parsed;
+      document.getElementById("importStatus").textContent=`読み込み完了：${file.name}（${parsed.questions.length}問）`;
+      start();
+    }catch(e){document.getElementById("importStatus").textContent="読み込みエラー："+e.message;}
+  };
+  reader.onerror=()=>document.getElementById("importStatus").textContent="ファイルを読み込めませんでした。";
+  reader.readAsText(file,"UTF-8");
+}
+document.getElementById("fileInput").addEventListener("change",e=>loadFile(e.target.files[0]));
+const zone=document.getElementById("dropZone");
+zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("drag");});
+zone.addEventListener("dragleave",()=>zone.classList.remove("drag"));
+zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("drag");loadFile(e.dataTransfer.files[0]);});
+document.getElementById("next").addEventListener("click",next);
+["restart","restartTop","retry"].forEach(id=>document.getElementById(id).addEventListener("click",start));
+start();
+</script>
+</body>
+</html>
